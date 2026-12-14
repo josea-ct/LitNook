@@ -15,7 +15,16 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 
-
+/**
+ * Clase sellada que centraliza todas las pantallas principales
+ * de la barra de navegación inferior de LitNook.
+ *
+ * Cada destino guarda:
+ * @property ruta Identificador único de texto que usa el NavHost para saber qué pantalla abrir.
+ * @property titulo Texto visible debajo del icono en la barra inferior.
+ * @property iconoSeleccionado Icono relleno cuando la pestaña está activa.
+ * @property iconoSinSeleccionar Icono fino (contorno) cuando la pestaña está inactiva.
+ */
 sealed class RutaPrincipal(
     val ruta: String,
     val titulo: String,
