@@ -26,9 +26,14 @@ import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
 import com.litnook.ui.theme.LitNookTheme
 
+/**
+ * Composable principal que actúa como estructura base (contenedor) de toda la aplicación.
+ * Combina una barra de navegación inferior (NavigationBar) con un gestor de rutas (NavHost)
+ * que va intercambiando las pantallas sin necesidad de cambiar de Activity.
+ */
 @Composable
 fun NavegacionApp() {
-    //Controlador de pantalla actual
+    //Controlador de navegación: recuerda en qué pantalla estamos y el historial de navegación
     val controladorNavegacion = rememberNavController()
 
     val entradaActual by controladorNavegacion.currentBackStackEntryAsState()
@@ -37,6 +42,7 @@ fun NavegacionApp() {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
+            // Barra de navegación inferior con las 5 pestañas principales
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.background,
                 tonalElevation = 2.dp
@@ -48,6 +54,7 @@ fun NavegacionApp() {
                     NavigationBarItem(
                         selected = estaSeleccionada,
                         onClick = {
+                            // Navegamos a la ruta de la pestaña pulsada
                             controladorNavegacion.navigate(pestana.ruta) {
                                 //Evita que se acumulen decenas de pantallas al pulsar pestañas
                                 popUpTo(controladorNavegacion.graph.findStartDestination().id) {
@@ -58,6 +65,7 @@ fun NavegacionApp() {
                             }
                         },
                         icon = {
+                            // Si está activa muestra el icono relleno (Filled); si no, el de contorno (Outlined)
                             Icon(
                                 imageVector = if (estaSeleccionada) {
                                     pestana.iconoSeleccionado
@@ -86,12 +94,13 @@ fun NavegacionApp() {
         }
 
     ) { margenesInternos ->
-        //NavHost es el hueco central que intercambia cada pantalla según la ruta
+        //NavHost es el contenedor central donde se dibujan las pantallas.
         NavHost(
             navController = controladorNavegacion,
-            startDestination = RutaPrincipal.Inicio.ruta,
+            startDestination = RutaPrincipal.Inicio.ruta, // Pantalla que se abre al arrancar la app
             modifier = Modifier.padding(margenesInternos)
         ) {
+            // Registramos cada ruta y qué Composable debe mostrarse al entrar en ella
             composable(RutaPrincipal.Inicio.ruta) {
                 PantallaProvisional(nombre = "Inicio")
             }
@@ -111,6 +120,11 @@ fun NavegacionApp() {
         }
     }
 }
+
+/**
+ * Pantalla temporal de marcador de posición (placeholder).
+ * Se sustituirá por las pantallas reales (InicioPantalla, BibliotecaPantalla, etc.)
+ */
 @Composable
 private fun PantallaProvisional(nombre: String) {
     Box(
