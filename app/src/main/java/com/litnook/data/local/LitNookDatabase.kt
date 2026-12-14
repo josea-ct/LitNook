@@ -1,4 +1,4 @@
-package com.litnook.data
+package com.litnook.data.local
 
 import android.content.Context
 import androidx.room.Database
