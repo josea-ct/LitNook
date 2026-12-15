@@ -13,7 +13,13 @@ data class Libro(
     val portadaUrl: String? = null,
     val paginasTotales: Int = 0,
     val paginasLeidas: Int = 0,
-    val estadoLectura: String = "POR_LEER",  // "LEYENDO, POR_LEER, LEIDO"
+    val estadoLectura: String = ESTADO_POR_LEER,
     val valoracion: Float = 0f,
     val fechaAgregado: Long = System.currentTimeMillis()
-)
+) {
+    companion object {
+        const val ESTADO_POR_LEER = "POR_LEER"
+        const val ESTADO_LEIDO = "LEIDO"
+        const val ESTADO_LEYENDO = "LEYENDO"
+    }
+}
