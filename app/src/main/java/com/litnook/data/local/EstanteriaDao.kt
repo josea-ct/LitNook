@@ -33,7 +33,7 @@ interface EstanteriaDao {
     // Consultas
     @Transaction
     @Query("SELECT * FROM estanteria ORDER BY nombre ASC")
-    fun obtenerEstanteriasConLirbos(): Flow<List<EstanteriaConLibros>>
+    fun obtenerEstanteriasConLibros(): Flow<List<EstanteriaConLibros>>
 
     // Devuelve una estantería concreta con sus libros
     @Transaction
