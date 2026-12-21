@@ -136,4 +136,54 @@ class DetalleLibroViewModel(
             )
         }
     }
+    /**
+     * Registra una nueva sesión de lectura para este libro y suma las páginas avanzadas.
+     *
+     * @param minutosLeidos Duración de la sesión en minutos.
+     * @param paginasAvanzadas Cantidad de páginas leídas durante la sesión.
+     */
+    fun registrarSesionLectura(minutosLeidos: Int, paginasAvanzadas: Int) {
+        val libroActual = _uiState.value.libro ?: return
+        if (minutosLeidos <= 0  && paginasAvanzadas <= 0) return
+
+        viewModelScope.launch {
+            val nuevaSesion = SesionLectura(
+                idLibro = libroActual.idLibro,
+                fecha = System.currentTimeMillis(),
+                minutosLeidos = minutosLeidos,
+                paginasAvanzadas = paginasAvanzadas
+            )
+
+            gestor.insertarSesionLectura(nuevaSesion)
+
+            if (paginasAvanzadas > 0) {
+                actualizarPaginasLeidas(libroActual.paginasLeidas + paginasAvanzadas)
+            }
+        }
+    }
+
+    /**
+     * Asigna o quita el libro actual de una estantería personalizada.
+     *
+     * @param idEstanteria ID de la estantería a alternar.
+     */
+    fun alternarEstatneria(idEstanteria: Int) {
+        val libroActual = _uiState.value.libro ?: return
+        val yaAsignado = _uiState.value.idsEstanteriasDelLibro.contains(idEstanteria)
+
+        viewModelScope.launch {
+            if (yaAsignado) {
+                gestor.desvincularLibroEstanteria(libroActual.idLibro, idEstanteria)
+            } else {
+                gestor.vincularLibroEstanteria(libroActual.idLibro, idEstanteria)
+            }
+        }
+    }
+
+    /**
+     * Limpia el mensaje de error actual una vez mostrado en la interfaz.
+     */
+    fun limpiarError() {
+        _uiState.update { it.copy(error = null) }
+    }
 }
