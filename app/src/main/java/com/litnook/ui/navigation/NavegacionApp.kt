@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
 
 /**
  * Composable principal que actúa como estructura base (contenedor) de toda la aplicación.
@@ -94,15 +96,25 @@ fun NavegacionApp() {
                                     }
                                 },
                                 icon = {
-                                    // Si está activa muestra el icono relleno (Filled); si no, el de contorno (Outlined)
-                                    Icon(
-                                        imageVector = if (estaSeleccionada) {
-                                            pestana.iconoSeleccionado
-                                        } else {
-                                            pestana.iconoSinSeleccionar
-                                        },
-                                        contentDescription = pestana.titulo
-                                    )
+                                    // Elegimos el icono según si la pestaña está activa o no
+                                    val icono = if (estaSeleccionada) {
+                                        pestana.iconoSeleccionado
+                                    } else {
+                                        pestana.iconoSinSeleccionar
+                                    }
+                                    // Si es un SVG propio usa painterResource si es Search usa imageVector
+                                    when (icono) {
+                                        is IconoPantalla.Drawable -> Icon(
+                                            painter = painterResource(id = icono.id),
+                                            contentDescription = pestana.titulo,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                        is IconoPantalla.Vector -> Icon(
+                                            imageVector = icono.imageVector,
+                                            contentDescription = pestana.titulo,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
                                 },
                                 label = {
                                     Text(

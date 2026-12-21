@@ -37,10 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.litnook.R
 import com.litnook.ui.components.TarjetaLibro
 import com.litnook.ui.theme.LitNookTheme
 
@@ -135,7 +137,7 @@ fun BuscarPantalla(
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.QrCodeScanner,
+                        painter = painterResource(id = R.drawable.qr_code),
                         contentDescription = "Escanear ISBN"
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -148,7 +150,7 @@ fun BuscarPantalla(
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Add,
+                        painter = painterResource(id = R.drawable.plus_circle),
                         contentDescription = "Alta manual"
                     )
                     Spacer(modifier = Modifier.width(6.dp))

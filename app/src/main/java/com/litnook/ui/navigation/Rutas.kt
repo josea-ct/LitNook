@@ -1,17 +1,12 @@
 package com.litnook.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LocalLibrary
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LocalLibrary
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.DrawableRes
+import androidx.work.Data
+import com.litnook.R
 
 /**
  * Clase sellada que centraliza todas las pantallas principales
@@ -23,46 +18,53 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * @property iconoSeleccionado Icono relleno cuando la pestaña está activa.
  * @property iconoSinSeleccionar Icono fino (contorno) cuando la pestaña está inactiva.
  */
+
+sealed class IconoPantalla{
+    data class Drawable(@DrawableRes val id: Int) : IconoPantalla()
+    data class Vector(val imageVector: ImageVector) : IconoPantalla()
+}
+
+
 sealed class RutaPrincipal(
     val ruta: String,
     val titulo: String,
-    val iconoSeleccionado: ImageVector,
-    val iconoSinSeleccionar: ImageVector
+    val iconoSeleccionado: IconoPantalla,
+    val iconoSinSeleccionar: IconoPantalla
 ) {
     // Pantalla de Inicio (Refugio personal, racha diaria y macota Nook)
     data object Inicio: RutaPrincipal(
         ruta = "inicio",
         titulo = "Inicio",
-        iconoSeleccionado = Icons.Rounded.Home,
-        iconoSinSeleccionar = Icons.Outlined.Home
+        iconoSeleccionado = IconoPantalla.Drawable(R.drawable.onigiri_fill),
+        iconoSinSeleccionar = IconoPantalla.Drawable(R.drawable.onigiri),
     )
     //Pantalla de Biblioteca (Colección de libros y estanterías)
     data object Biblioteca : RutaPrincipal(
         ruta = "biblioteca",
         titulo = "Biblioteca",
-        iconoSeleccionado = Icons.Rounded.LocalLibrary,
-        iconoSinSeleccionar = Icons.Outlined.LocalLibrary
+        iconoSeleccionado = IconoPantalla.Drawable(R.drawable.books_fill),
+        iconoSinSeleccionar = IconoPantalla.Drawable(R.drawable.books),
     )
     //Pantalla de Búsqueda(Consulta a Google Books API, alta manual)
     data object Buscar : RutaPrincipal(
         ruta = "buscar",
         titulo = "Buscar",
-        iconoSeleccionado = Icons.Rounded.Search,
-        iconoSinSeleccionar = Icons.Outlined.Search
+        iconoSeleccionado = IconoPantalla.Vector(Icons.Rounded.Search),
+        iconoSinSeleccionar = IconoPantalla.Vector(Icons.Outlined.Search)
     )
     //Pantalla de Hábitos (Estadísticas de lectura y retos mensuales/anuales)
     data object Habitos : RutaPrincipal(
         ruta = "habitos",
         titulo = "Hábitos",
-        iconoSeleccionado = Icons.Rounded.BarChart,
-        iconoSinSeleccionar = Icons.Outlined.BarChart
+        iconoSeleccionado = IconoPantalla.Drawable(R.drawable.avocado_fill),
+        iconoSinSeleccionar = IconoPantalla.Drawable(R.drawable.avocado),
     )
     //Pantalla de Perfil (Ajustes, modo oscuro y recordatorios)
     data object Perfil : RutaPrincipal(
         ruta = "perfil",
         titulo = "Perfil",
-        iconoSeleccionado = Icons.Rounded.Person,
-        iconoSinSeleccionar = Icons.Outlined.Person
+        iconoSeleccionado = IconoPantalla.Drawable(R.drawable.finn_the_human_fill),
+        iconoSinSeleccionar = IconoPantalla.Drawable(R.drawable.finn_the_human),
     )
     //Bloque estático para acceder a la lista
     companion object{
