@@ -23,6 +23,10 @@ interface EstanteriaDao {
     @Delete
     suspend fun eliminarEstanteria(estanteria: Estanteria)
 
+    @Query("SELECT * FROM estanteria ORDER BY nombre ASC")
+    fun obtenerTodasLasEstanterias(): Flow<List<Estanteria>>
+
+
     // Gestión de la tabla puente
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertarLibroEnEstanteria(relacion: LibroEstanteria)
