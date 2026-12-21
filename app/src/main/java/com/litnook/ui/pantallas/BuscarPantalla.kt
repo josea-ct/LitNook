@@ -44,6 +44,17 @@ import androidx.compose.ui.unit.dp
 import com.litnook.ui.components.TarjetaLibro
 import com.litnook.ui.theme.LitNookTheme
 
+/**
+ * Pantalla de búsqueda y alta de nuevos libros en la colección de LitNook.
+ *
+ * Permite filtrar un catálogo de libros por título o autor, ofrece accesos rápidos
+ * para el futuro escáner de ISBN con cámara y para desplegar un formulario de alta
+ * manual , y muestra mensajes temporales de retroalimentación al usuario.
+ *
+ * @param catalogoSimulado Lista de libros sobre la que se realiza la búsqueda simulada.
+ * Por defecto utiliza [DatosPrueba.listaLibros] hasta integrar la API de Google Books
+ * con Retrofit en el siguiente sprint.
+ */
 @Composable
 fun BuscarPantalla(
     catalogoSimulado: List<LibroPrueba> = DatosPrueba.listaLibros

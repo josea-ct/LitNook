@@ -51,7 +51,18 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.draw.clip
 
-
+/**
+ * Pantalla principal de la biblioteca personal del usuario en LitNook.
+ *
+ * Muestra la colección de libros con un buscador por título o autor, filtros por
+ * estado de lectura, un bloque agrupado de estanterías personalizadas y el listado
+ * de libros filtrados mediante [TarjetaLibro].
+ *
+ * @param libros Lista de libros a mostrar en la colección. Por defecto utiliza
+ * [DatosPrueba.listaLibros] hasta conectar con la persistencia local en Room.
+ * @param estanterias Lista de estanterías personalizadas del usuario. Por defecto
+ * utiliza [DatosPrueba.listaEstanterias].
+ */
 @Composable
 fun BibliotecaPantalla(
     libros : List<LibroPrueba> = DatosPrueba.listaLibros,

@@ -1,6 +1,19 @@
 package com.litnook.ui.pantallas
 
-// Modelos temporales para la UI (luego se sustituyen)
+/**
+* Modelo de datos temporal para representar un libro en las vistas previas y prototipos de UI.
+*
+* Se sustituirá por la entidad definitiva de Room y los DTOs de la API de Google Books
+* en los siguientes sprints.
+*
+* @property id Identificador único del libro dentro de la lista de prueba.
+* @property titulo Título del libro.
+* @property autor Nombre del autor o autores.
+* @property portadaUrl URL de la imagen de portada (vacía por defecto para probar el marcador de respaldo).
+* @property paginasTotales Número total de páginas del libro.
+* @property paginasLeidas Número de páginas leídas hasta el momento.
+* @property estadoLectura Estado actual de lectura (ej. `"Leyendo"`, `"Por leer"`, `"Leídos"`, `"Quiero leer"`).
+*/
 data class LibroPrueba(
     val id: Int,
     val titulo: String,
