@@ -31,7 +31,7 @@ data class IndustryIdentifierDto(
     @SerializedName("type")
     val type: String? = null,
     @SerializedName("identifier")
-    val identifierDto: String? = null
+    val identifier: String? = null
 )
 
 data class ImageLinksDto(
