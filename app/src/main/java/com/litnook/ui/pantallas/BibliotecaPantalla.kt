@@ -1,4 +1,9 @@
 package com.litnook.ui.pantallas
 
-class BibliotecaPantalla {
+fun BibliotecaPantalla(
+    Libros : List<LibroPrueba> = DatosPrueba.ListaLibros
+){
+
+
+
 }
