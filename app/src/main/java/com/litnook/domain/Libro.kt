@@ -8,6 +8,7 @@ data class Libro(
     @PrimaryKey(autoGenerate = true)
     val idLibro: Int = 0,
     val googleBookId: String? = null,
+    val isbn: String = "",
     val titulo: String,
     val autor: String,
     val portadaUrl: String? = null,
