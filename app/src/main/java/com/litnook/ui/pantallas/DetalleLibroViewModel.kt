@@ -1,8 +1,17 @@
 package com.litnook.ui.pantallas
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.litnook.data.LitNookGestor
 import com.litnook.domain.Estanteria
 import com.litnook.domain.Libro
 import com.litnook.domain.SesionLectura
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
 /**
  * Representa el estado inmutable de la interfaz para la pantalla de Detalle de un Libro.
  *
@@ -22,5 +31,59 @@ data class DetalleLibroUiState(
     val error: String? = null
     )
 
-class DetalleLibroViewModel {
+class DetalleLibroViewModel(
+    private val gestor: LitNookGestor
+): ViewModel() {
+    /** Estado interno mutable, modificable únicamente desde este ViewModel*/
+    private val _uiState = MutableStateFlow(DetalleLibroUiState())
+    /** Estado público de solo lectura que observa la pantalla.*/
+    val uiState: StateFlow<DetalleLibroUiState> = _uiState.asStateFlow()
+
+    /**
+     * Carga la información de un libro, sus estanterías asociadas y su historial de lectura.
+     *
+     * @param idLibro Identificador único del libro.
+     */
+    fun cargarLibro(idLibro: Int) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(cargando = true, error = null) }
+            try {
+                gestor.obtenerLibroPorId(idLibro).collect { libroEncontrado ->
+                    _uiState.update {
+                        it.copy(libro = libroEncontrado, cargando = false)
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(cargando = false, error = "Error al cargar el libro: ${e.message}")
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            gestor.obtenerEstanteriasConLibros().collect { listaEstanteriasConLibros ->
+                val todas = listaEstanteriasConLibros.map { it.estanteria }
+                val idsAsignados = listaEstanteriasConLibros
+                    .filter { rel -> rel.libros.any { it.idLibro  == idLibro } }
+                    .map { it.estanteria.idEstanteria }
+                    .toSet()
+
+                _uiState.update {
+                    it.copy(
+                        todasLasEstanterias = todas,
+                        idsEstanteriasDelLibro = idsAsignados
+                    )
+                }
+            }
+        }
+
+        // Observa el historial de sesiones de lectura de este libro
+        viewModelScope.launch {
+            gestor.obtenerSesionesPorLibro(idLibro).collect { sesiones ->
+                _uiState.update {
+                    it.copy(sesionesHistorial = sesiones)
+                }
+            }
+        }
+    }
 }
