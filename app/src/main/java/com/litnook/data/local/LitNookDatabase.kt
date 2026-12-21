@@ -1,4 +1,4 @@
-package com.litnook.data
+package com.litnook.data.local
 
 import android.content.Context
 import androidx.room.Database
@@ -24,6 +24,14 @@ import com.litnook.domain.SesionLectura
     exportSchema = false
 )
 abstract class LitNookDatabase : RoomDatabase() {
+
+    // Conexión con los DAO
+    abstract fun libroDao(): LibroDao
+    abstract fun estanteriaDao(): EstanteriaDao
+    abstract fun sesionLecturaDao(): SesionLecturaDao
+    abstract fun mascotaDao(): MascotaDao
+    abstract fun retoDao(): RetoDao
+
     companion object  {
         @Volatile
         private var INSTANCE: LitNookDatabase? = null
