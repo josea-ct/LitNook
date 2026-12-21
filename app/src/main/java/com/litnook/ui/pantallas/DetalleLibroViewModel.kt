@@ -19,7 +19,7 @@ data class DetalleLibroUiState(
     val idsEstanteriasDelLibro: Set<Int> = emptySet(),
     val sesionesHistorial: List<SesionLectura> = emptyList(),
     val cargando: Boolean = false,
-    val error: String? = nul
+    val error: String? = null
     )
 
 class DetalleLibroViewModel {
