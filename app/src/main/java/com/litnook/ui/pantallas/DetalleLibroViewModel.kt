@@ -113,4 +113,27 @@ class DetalleLibroViewModel(
             gestor.actualizarLibro(libroActualizado)
         }
     }
+    /**
+     * Cambia manualmente el estado de lectura del libro ("POR_LEER", "LEYENDO", "LEIDO").
+     * Si se marca como leído y tiene páginas totales definidas, completa el progreso.
+     *
+     * @param nuevoEstado Constante de estado definida en [Libro].
+     */
+    fun cambiarEstadoLectura(nuevoEstado: String) {
+        val libroActual = _uiState.value.libro ?: return
+        val paginasAjustadas = if (nuevoEstado == Libro.ESTADO_LEIDO && libroActual.paginasTotales > 0) {
+            libroActual.paginasTotales
+        } else {
+            libroActual.paginasLeidas
+        }
+
+        viewModelScope.launch {
+            gestor.actualizarLibro(
+                libroActual.copy(
+                    estadoLectura = nuevoEstado,
+                    paginasLeidas = paginasAjustadas
+                )
+            )
+        }
+    }
 }
