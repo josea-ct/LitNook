@@ -3,7 +3,6 @@ package com.litnook.ui.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.materialIcon
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -21,12 +20,18 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-
 import android.content.res.Configuration
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.litnook.ui.pantallas.BibliotecaPantalla
 import com.litnook.ui.pantallas.BuscarPantalla
 import com.litnook.ui.theme.LitNookTheme
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Brush
 
 /**
  * Composable principal que actúa como estructura base (contenedor) de toda la aplicación.
@@ -44,53 +49,77 @@ fun NavegacionApp() {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            // Barra de navegación inferior con las 5 pestañas principales
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.background,
-                tonalElevation = 2.dp
+            // Contenedor para que la barra flote con margen respecto a los bordes de la pantalla
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-
-                RutaPrincipal.listaPestanas.forEach { pestana ->
-                    val estaSeleccionada = rutaActual == pestana.ruta
-
-                    NavigationBarItem(
-                        selected = estaSeleccionada,
-                        onClick = {
-                            // Navegamos a la ruta de la pestaña pulsada
-                            controladorNavegacion.navigate(pestana.ruta) {
-                                //Evita que se acumulen decenas de pantallas al pulsar pestañas
-                                popUpTo(controladorNavegacion.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = {
-                            // Si está activa muestra el icono relleno (Filled); si no, el de contorno (Outlined)
-                            Icon(
-                                imageVector = if (estaSeleccionada) {
-                                    pestana.iconoSeleccionado
-                                } else {
-                                    pestana.iconoSinSeleccionar
-                                },
-                                contentDescription = pestana.titulo
+                Surface(
+                    shape = RoundedCornerShape(32.dp),
+                    // Fondo semitransparente (se adapta automáticamente a modo claro y oscuro)
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                    // Borde fino simulando el reflejo de luz en el canto del cristal
+                    border = BorderStroke(
+                        width = 0.8.dp,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.45f),
+                                Color.White.copy(alpha = 0.08f)
                             )
-                        },
-                        label = {
-                            Text(
-                                text = pestana.titulo,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                            indicatorColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            unselectedIconColor = MaterialTheme.colorScheme.secondary,
-                            unselectedTextColor = MaterialTheme.colorScheme.secondary
                         )
-                    )
+                    ),
+                    shadowElevation = 0.dp
+                ) {
+                    // Barra de navegación inferior con las 5 pestañas principales
+                    NavigationBar(
+                        containerColor = Color.Transparent, // Transparente para dejar ver el efecto cristal
+                        tonalElevation = 0.dp,
+                        windowInsets = WindowInsets(0.dp)
+                    ) {
+                        RutaPrincipal.listaPestanas.forEach { pestana ->
+                            val estaSeleccionada = rutaActual == pestana.ruta
+
+                            NavigationBarItem(
+                                selected = estaSeleccionada,
+                                onClick = {
+                                    // Navegamos a la ruta de la pestaña pulsada
+                                    controladorNavegacion.navigate(pestana.ruta) {
+                                        // Evita que se acumulen decenas de pantallas al pulsar pestañas
+                                        popUpTo(controladorNavegacion.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = {
+                                    // Si está activa muestra el icono relleno (Filled); si no, el de contorno (Outlined)
+                                    Icon(
+                                        imageVector = if (estaSeleccionada) {
+                                            pestana.iconoSeleccionado
+                                        } else {
+                                            pestana.iconoSinSeleccionar
+                                        },
+                                        contentDescription = pestana.titulo
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = pestana.titulo,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f),
+                                    unselectedTextColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f)
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -100,7 +129,7 @@ fun NavegacionApp() {
         NavHost(
             navController = controladorNavegacion,
             startDestination = RutaPrincipal.Inicio.ruta, // Pantalla que se abre al arrancar la app
-            modifier = Modifier.padding(margenesInternos)
+            modifier = Modifier.padding(top = margenesInternos.calculateTopPadding())
         ) {
             // Registramos cada ruta y qué Composable debe mostrarse al entrar en ella
             composable(RutaPrincipal.Inicio.ruta) {

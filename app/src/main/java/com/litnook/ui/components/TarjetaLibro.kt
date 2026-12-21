@@ -39,7 +39,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import org.jetbrains.annotations.Async
 import com.litnook.ui.theme.LitNookTheme
 
 /**
@@ -68,12 +67,12 @@ fun TarjetaLibro(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable() { alPulsar() },
+            .clickable { alPulsar() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
@@ -118,7 +117,11 @@ fun TarjetaLibro(
                     Text(
                         text = etiquetaEstado.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = if (etiquetaEstado.equals("Leyendo", ignoreCase = true)) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.secondary
+                        },
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -162,7 +165,7 @@ fun TarjetaLibro(
                             text = "$porcentaje%",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.tertiary
                         )
                     }
 
@@ -172,7 +175,7 @@ fun TarjetaLibro(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(50)),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.tertiary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         strokeCap = StrokeCap.Round
                     )

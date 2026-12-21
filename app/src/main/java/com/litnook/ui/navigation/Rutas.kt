@@ -1,18 +1,16 @@
 package com.litnook.ui.navigation
 
-import android.media.Image
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocalLibrary
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocalLibrary
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
@@ -35,35 +33,35 @@ sealed class RutaPrincipal(
     data object Inicio: RutaPrincipal(
         ruta = "inicio",
         titulo = "Inicio",
-        iconoSeleccionado = Icons.Filled.Home,
+        iconoSeleccionado = Icons.Rounded.Home,
         iconoSinSeleccionar = Icons.Outlined.Home
     )
     //Pantalla de Biblioteca (Colección de libros y estanterías)
     data object Biblioteca : RutaPrincipal(
         ruta = "biblioteca",
         titulo = "Biblioteca",
-        iconoSeleccionado = Icons.Filled.LocalLibrary,
+        iconoSeleccionado = Icons.Rounded.LocalLibrary,
         iconoSinSeleccionar = Icons.Outlined.LocalLibrary
     )
     //Pantalla de Búsqueda(Consulta a Google Books API, alta manual)
     data object Buscar : RutaPrincipal(
         ruta = "buscar",
         titulo = "Buscar",
-        iconoSeleccionado = Icons.Filled.Search,
+        iconoSeleccionado = Icons.Rounded.Search,
         iconoSinSeleccionar = Icons.Outlined.Search
     )
     //Pantalla de Hábitos (Estadísticas de lectura y retos mensuales/anuales)
     data object Habitos : RutaPrincipal(
         ruta = "habitos",
         titulo = "Hábitos",
-        iconoSeleccionado = Icons.Filled.BarChart,
+        iconoSeleccionado = Icons.Rounded.BarChart,
         iconoSinSeleccionar = Icons.Outlined.BarChart
     )
     //Pantalla de Perfil (Ajustes, modo oscuro y recordatorios)
     data object Perfil : RutaPrincipal(
         ruta = "perfil",
         titulo = "Perfil",
-        iconoSeleccionado = Icons.Filled.Person,
+        iconoSeleccionado = Icons.Rounded.Person,
         iconoSinSeleccionar = Icons.Outlined.Person
     )
     //Bloque estático para acceder a la lista
