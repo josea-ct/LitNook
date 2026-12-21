@@ -29,5 +29,15 @@ interface SesionLecturaDao {
     @Query("SELECT * FROM sesion_lectura WHERE idLibro = :idLibro ORDER BY fecha DESC")
     fun obtenerSesionesPorLibro(idLibro: Int): Flow<List<SesionLectura>>
 
-    //
+    // Sesiones en un rango de fechas
+    @Query("SELECT * FROM sesion_lectura WHERE fecha BETWEEN :inicio AND :fin  ORDER BY fecha ASC")
+    fun obtenerSesionesEnRango(inicio: Long, fin: Long): Flow<List<SesionLectura>>
+
+    // Total de minutos leídos en toda la historia
+    @Query("SELECT SUM(minutosLeidos) FROM sesion_lectura")
+    fun obtenerTotalMinutosLeidos(): Flow<Int?>
+
+    // Total de páginas avanzadas
+    @Query("SELECT SUM(paginasAvanzadas) FROM sesion_lectura WHERE fecha >= :desdeFecha")
+    fun obtenerPaginasDesde(desdeFecha: Long): Flow<Int?>
 }
