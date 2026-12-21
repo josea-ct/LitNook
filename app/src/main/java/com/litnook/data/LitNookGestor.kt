@@ -1,10 +1,13 @@
 package com.litnook.data
 
+import com.litnook.BuildConfig
 import com.litnook.data.local.EstanteriaDao
 import com.litnook.data.local.LibroDao
 import com.litnook.data.local.MascotaDao
 import com.litnook.data.local.RetoDao
 import com.litnook.data.local.SesionLecturaDao
+import com.litnook.data.remote.RetrofitClient
+import com.litnook.data.remote.toLibro
 import com.litnook.domain.Estanteria
 import com.litnook.domain.EstanteriaConLibros
 import com.litnook.domain.Libro
@@ -13,6 +16,7 @@ import com.litnook.domain.Mascota
 import com.litnook.domain.Reto
 import com.litnook.domain.SesionLectura
 import kotlinx.coroutines.flow.Flow
+import retrofit2.Retrofit
 
 class LitNookGestor (
     private val libroDao: LibroDao,
@@ -97,4 +101,23 @@ class LitNookGestor (
     fun obtenerRetosCompletados(): Flow<List<Reto>> = retoDao.obtenerRetosCompletados()
     suspend fun actualizarProgresoReto(idReto: Int, nuevoProgreso: Int, completado: Boolean) =
         retoDao.actualizarProgresoReto(idReto, nuevoProgreso, completado)
+
+    // Google Books API
+    suspend fun buscarLibrosEnApi(consulta: String): List<Libro> {
+        val respuesta = RetrofitClient.api.buscarLibros(
+            consulta = consulta,
+            apiKey = BuildConfig.GOOGLE_BOOKS_API_KEY
+        )
+        return respuesta.items?.map { it.toLibro() } ?: emptyList()
+    }
+
+    suspend fun buscarPorIsbnEnApi(isbn: String): Libro? {
+        val respuesta = RetrofitClient.api.buscarLibros(
+            consulta = "isbn:$isbn",
+            maxResults = 1,
+            apiKey = BuildConfig.GOOGLE_BOOKS_API_KEY
+        )
+
+        return respuesta.items?.firstOrNull()?.toLibro()
+    }
 }
