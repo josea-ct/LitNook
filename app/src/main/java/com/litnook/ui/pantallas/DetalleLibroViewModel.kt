@@ -86,4 +86,31 @@ class DetalleLibroViewModel(
             }
         }
     }
+
+    /**
+     * Actualiza el número de páginas leídas y ajusta automáticamente el estado del libro:
+     * - Si llega al total (y el total > 0), pasa a [Libro.ESTADO_LEIDO].
+     * - Si es mayor que 0 y menor que el total, pasa a [Libro.ESTADO_LEYENDO].
+     *
+     * @param nuevasPaginas Número actual de páginas leídas.
+     */
+    fun actualizarPaginasLeidas(nuevasPaginas: Int) {
+        val libroActual = _uiState.value.libro ?: return
+        val paginasValidas = nuevasPaginas.coerceIn(0, maxOf(libroActual.paginasTotales))
+
+        val nuevoEstado = when {
+            libroActual.paginasTotales in 1..paginasValidas -> Libro.ESTADO_LEIDO
+            paginasValidas > 0 -> Libro.ESTADO_LEYENDO
+            else -> Libro.ESTADO_POR_LEER
+        }
+
+        val libroActualizado = libroActual.copy (
+            paginasLeidas = paginasValidas,
+            estadoLectura = nuevoEstado
+        )
+
+        viewModelScope.launch {
+            gestor.actualizarLibro(libroActualizado)
+        }
+    }
 }
