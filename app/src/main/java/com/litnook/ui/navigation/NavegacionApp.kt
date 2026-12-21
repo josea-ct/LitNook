@@ -24,6 +24,8 @@ import androidx.navigation.compose.composable
 
 import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
+import com.litnook.ui.pantallas.BibliotecaPantalla
+import com.litnook.ui.pantallas.BuscarPantalla
 import com.litnook.ui.theme.LitNookTheme
 
 /**
@@ -105,10 +107,10 @@ fun NavegacionApp() {
                 PantallaProvisional(nombre = "Inicio")
             }
             composable(RutaPrincipal.Biblioteca.ruta) {
-                PantallaProvisional(nombre = "Biblioteca y Estanterías")
+               BibliotecaPantalla()
             }
             composable(RutaPrincipal.Buscar.ruta) {
-                PantallaProvisional(nombre = "Buscar Libros")
+                BuscarPantalla()
             }
             composable(RutaPrincipal.Habitos.ruta) {
                 PantallaProvisional(nombre = "Hábitos y Retos de Lectura")
