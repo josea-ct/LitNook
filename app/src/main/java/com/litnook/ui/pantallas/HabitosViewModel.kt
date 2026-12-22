@@ -5,6 +5,9 @@ import com.litnook.data.LitNookGestor
 import com.litnook.domain.Mascota
 import com.litnook.domain.Reto
 import com.litnook.domain.SesionLectura
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 
 /**
@@ -31,5 +34,10 @@ data class HabitosUiState(
 class HabitosViewModel (
     gestor: LitNookGestor
 ): ViewModel() {
-    
+    /** Estado interno mutable, modificable únicamente desde dentro del ViewModel */
+    private val _uiState = MutableStateFlow(HabitosUiState())
+    /** Estado público de solo lectura que observa la pantalla. */
+    val uiState: StateFlow<HabitosUiState> = _uiState.asStateFlow()
+
+
 }
