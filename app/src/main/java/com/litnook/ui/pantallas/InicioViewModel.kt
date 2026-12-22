@@ -40,8 +40,8 @@ class InicioViewModel (
     val uiState: StateFlow<InicioUiState> = _uiState.asStateFlow()
 
     init {
-        // cargar
         cargarResumenLectura()
+        cargarMascota()
     }
 
     /**
@@ -55,13 +55,13 @@ class InicioViewModel (
             try {
                 gestor.obtenerTodosLosLibros().collect { listaLibros ->
                     val leyendo = listaLibros.filter { it.estadoLectura == Libro.ESTADO_LEYENDO }
-                    val leidos = listaLibros.filter { it.estadoLectura == Libro.ESTADO_LEIDO }
+                    val leidos = listaLibros.count { it.estadoLectura == Libro.ESTADO_LEIDO }
 
                     _uiState.update {
                         it.copy(
                             libroActual = leyendo.firstOrNull(),
                             librosEnProgreso = leyendo,
-                            totalLibrosLeidos = leidos.size,
+                            totalLibrosLeidos = leidos,
                             cargando = false
                         )
                     }
@@ -71,6 +71,28 @@ class InicioViewModel (
                     it.copy(cargando = false, error = "Error al cargar el inicio: ${e.message}")
                 }
             }
+        }
+    }
+
+    /**
+     * Observa el estado de Nook
+     */
+    private fun cargarMascota() {
+        viewModelScope.launch {
+            gestor.obtenerMascota().collect { mascotaActual ->
+                _uiState.update {
+                    it.copy(mascota = mascotaActual)
+                }
+            }
+        }
+    }
+
+    /**
+     * Limpia el mensaje de error actual tras mostrarse en la interfaz.
+     */
+    fun limpiarError() {
+        _uiState.update {
+            it.copy(error = null)
         }
     }
 }
