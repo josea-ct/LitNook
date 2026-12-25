@@ -31,7 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.window.embedding.EmbeddingBounds
+import com.litnook.domain.Mascota
 import com.litnook.ui.theme.LitNookTheme
+import com.litnook.ui.components.MascotaNookView
 
 /**
  * Pantalla principal de Inicio.
@@ -43,7 +45,9 @@ import com.litnook.ui.theme.LitNookTheme
 fun InicioPantalla (
     modoOscuro: Boolean = false,
     alCambiarTema: () -> Unit = {},
-    nombreUsuario: String = "" //Recibe el nombre de la BD.
+    nombreUsuario: String = "" , //Recibe el nombre de la BD.
+    nivelMascota :  Int = 3, //Datos reales cuando se conecte el ROOM
+    estadoAnimoMascota: String = "feliz"
     ) {
     LazyColumn(
         modifier = Modifier
@@ -96,6 +100,13 @@ fun InicioPantalla (
                     }
                 }
             }
+        }
+        item {
+            MascotaNookView(
+                mensajeBienvenida = "¡Hola! Qué alegría verte leer hoy con Nook",
+                nivel = nivelMascota,
+                estadoAnimo = estadoAnimoMascota
+            )
         }
     }
 }
