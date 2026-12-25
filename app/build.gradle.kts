@@ -100,4 +100,8 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    //Dependencia glass ui
+    implementation("dev.chrisbanes.haze:haze:1.1.1")
+
 }
