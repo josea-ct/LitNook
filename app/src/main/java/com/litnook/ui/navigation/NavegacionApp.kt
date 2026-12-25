@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
+import com.litnook.ui.pantallas.InicioPantalla
 
 /**
  * Composable principal que actúa como estructura base (contenedor) de toda la aplicación.
@@ -41,7 +42,15 @@ import androidx.compose.foundation.layout.size
  * que va intercambiando las pantallas sin necesidad de cambiar de Activity.
  */
 @Composable
-fun NavegacionApp() {
+fun NavegacionApp(
+
+    //Cambiar modo oscuro o claro pantalla principal
+    modoOscuro: Boolean = false,
+    alcambiarTema: () -> Unit = {}
+
+){
+
+
     //Controlador de navegación: recuerda en qué pantalla estamos y el historial de navegación
     val controladorNavegacion = rememberNavController()
 
@@ -145,7 +154,10 @@ fun NavegacionApp() {
         ) {
             // Registramos cada ruta y qué Composable debe mostrarse al entrar en ella
             composable(RutaPrincipal.Inicio.ruta) {
-                PantallaProvisional(nombre = "Inicio")
+                InicioPantalla(
+                    modoOscuro = modoOscuro,
+                    alCambiarTema = alcambiarTema
+                )
             }
             composable(RutaPrincipal.Biblioteca.ruta) {
                BibliotecaPantalla()
