@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -46,6 +47,9 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 
 /**
  * Estados visuales posibles de la animación automática de Nook.
@@ -135,7 +139,16 @@ fun MascotaNookView(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+       border = BorderStroke(
+           width = 0.8.dp,
+           brush = Brush.verticalGradient(
+               colors = listOf(
+                   Color.White.copy(alpha = 0.55f),
+                   MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
+               )
+           )
+       ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -153,7 +166,7 @@ fun MascotaNookView(
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surface,
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                     border = BorderStroke(
                         width = 0.8.dp,
                         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
@@ -171,18 +184,14 @@ fun MascotaNookView(
 
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                        width = 0.8.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
-                    )
-                ) {
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                ){
                     Text(
                         text = "Nv.$nivel",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -191,14 +200,27 @@ fun MascotaNookView(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(175.dp),
+                    .height(225.dp),
                 contentAlignment = Alignment.Center
             ) {
+                //Halo detrás de Nook
+                Box(
+                    modifier = Modifier
+                        .size(190.dp)
+                        .background(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
                 Image(
                     painter = painterResource(id = imagenActual),
                     contentDescription = "Mascota Nook",
                     modifier = Modifier
-                        .size(160.dp)
+                        .size(210.dp)
                         .graphicsLayer {
                             translationX = desplazamientoX.dp.toPx()
                             translationY = desplazamientoY.dp.toPx()
