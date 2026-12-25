@@ -4,6 +4,16 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 
+/**
+ * Entidad intermedia que resuelve la relación N:M entre [Libro] y [Estanteria].
+ *
+ * Utiliza una clave primaria compuesta (`idLibro`, `idEstanteria`) y elimina automáticamente
+ * los vínculos en cascada (`ForeignKey.CASCADE`) si se borra el libro o la estantería.
+ * Incluye un índice en `idEstanteria` para optimizar las búsquedas por estantería[cite: 2].
+ *
+ * @property idLibro Identificador del libro asociado (clave foránea hacia [Libro]).
+ * @property idEstanteria Identificador de la estantería asociada (clave foránea hacia [Estanteria]).
+ */
 @Entity (
     tableName = "libro_estanteria",
     primaryKeys = ["idLibro", "idEstanteria"],
