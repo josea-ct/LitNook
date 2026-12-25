@@ -46,7 +46,7 @@ fun NavegacionApp(
 
     //Cambiar modo oscuro o claro pantalla principal
     modoOscuro: Boolean = false,
-    alcambiarTema: () -> Unit = {}
+    alCambiarTema: () -> Unit = {}
 
 ){
 
@@ -156,7 +156,7 @@ fun NavegacionApp(
             composable(RutaPrincipal.Inicio.ruta) {
                 InicioPantalla(
                     modoOscuro = modoOscuro,
-                    alCambiarTema = alcambiarTema
+                    alCambiarTema = alCambiarTema
                 )
             }
             composable(RutaPrincipal.Biblioteca.ruta) {
