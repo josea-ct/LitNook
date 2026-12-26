@@ -1,5 +1,12 @@
 package com.litnook.ui.pantallas
 
+import android.graphics.drawable.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.ui.graphics.vector.ImageVector
+
 /**
 * Modelo de datos temporal para representar un libro en las vistas previas y prototipos de UI.
 *
@@ -27,14 +34,15 @@ data class LibroPrueba(
 data class EstanteriaPrueba(
     val id: Int,
     val nombre: String,
-    val cantidadLibros: Int
+    val cantidadLibros: Int,
+    val icono : ImageVector = Icons.Rounded.AutoAwesome
 )
 
 object DatosPrueba {
     val listaEstanterias = listOf(
-        EstanteriaPrueba(1, "Favoritos", 4),
-        EstanteriaPrueba(2, "Fantasía", 7),
-        EstanteriaPrueba(3, "Pendientes", 3)
+        EstanteriaPrueba(1, "Favoritos", 4, Icons.Rounded.Favorite),
+        EstanteriaPrueba(2, "Fantasía", 7, Icons.Rounded.AutoAwesome),
+        EstanteriaPrueba(3, "Pendientes", 3, Icons.Rounded.Schedule)
     )
 
     val listaLibros = listOf(
