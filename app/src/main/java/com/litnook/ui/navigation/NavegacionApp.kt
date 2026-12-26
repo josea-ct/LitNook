@@ -88,11 +88,11 @@ fun NavegacionApp(
                     shape = RoundedCornerShape(32.dp),
                     color = Color.Transparent,
                     border = BorderStroke(
-                        width = 1.dp,
+                        width = 0.8.dp,
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = if (modoOscuro) 0.28f else 0.75f),
-                                Color.White.copy(alpha = 0.08f)
+                                Color.White.copy(alpha = if (modoOscuro) 0.08f else 0.75f),
+                                Color.White.copy(alpha = if (modoOscuro) 0.0f else 0.08f)
                             )
                         )
                     ),

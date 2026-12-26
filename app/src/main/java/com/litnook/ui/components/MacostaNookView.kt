@@ -139,16 +139,7 @@ fun MascotaNookView(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-       border = BorderStroke(
-           width = 0.8.dp,
-           brush = Brush.verticalGradient(
-               colors = listOf(
-                   Color.White.copy(alpha = 0.55f),
-                   MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
-               )
-           )
-       ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -169,7 +160,7 @@ fun MascotaNookView(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                     border = BorderStroke(
                         width = 0.8.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
                     )
                 ) {
                     Text(
