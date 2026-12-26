@@ -2,6 +2,7 @@ package com.litnook.ui.pantallas
 
 import android.R
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +25,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -61,6 +59,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.focusModifier
 
 /**
  * Pantalla de detalle de un libro en LitNook.
@@ -81,11 +83,15 @@ fun DetalleLibroPantalla(
     val estadosDisponibles = listOf("Leyendo", "Por leer", "Leídos", "Quiero leer")
     var paginasLeidas by remember { mutableStateOf(libro.paginasLeidas) }
 
+    //Barra progreso
     var mostrarDialogoProgreso by remember { mutableStateOf(false) }
     var inputPaginas by remember { mutableStateOf(paginasLeidas.toString()) }
     var inputMinutos by remember { mutableStateOf("") }
     var errorProgreso by remember { mutableStateOf<String?>(null) }
+    //Estrellas valoración
     var valoracion by remember { mutableStateOf(4) }
+    var estanteriasSeleccionadas by remember { mutableStateOf(setOf("Favoritos")) }
+    val estanteriasDisponibles = DatosPrueba.listaEstanterias.map { it.nombre }
 
 
     Scaffold(
@@ -200,7 +206,9 @@ fun DetalleLibroPantalla(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+
                 ) {
                     Column(
                         modifier = Modifier
@@ -293,7 +301,8 @@ fun DetalleLibroPantalla(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                 ) {
                     Column(
                         modifier = Modifier
@@ -301,12 +310,25 @@ fun DetalleLibroPantalla(
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = "Tu valoración",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Tu valoración",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "$valoracion/5",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -338,7 +360,60 @@ fun DetalleLibroPantalla(
                     }
                 }
             }
+            //Seleccionar estanterías
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "Estanterías",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(estanteriasDisponibles) { nombre ->
+                                val seleccionada = estanteriasSeleccionadas.contains(nombre)
+                                FilterChip(
+                                    selected = seleccionada,
+                                    onClick = {
+                                        estanteriasSeleccionadas = if (seleccionada) {
+                                            estanteriasSeleccionadas - nombre
+                                        } else {
+                                            estanteriasSeleccionadas + nombre
+                                        }
+                                    },
+                                    label = { Text(nombre) },
+                                    shape = RoundedCornerShape(50),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = seleccionada,
+                                        borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
+        //Dialogo para añadir páginas
                 if (mostrarDialogoProgreso) {
                     AlertDialog(
                         onDismissRequest = { mostrarDialogoProgreso = false },
