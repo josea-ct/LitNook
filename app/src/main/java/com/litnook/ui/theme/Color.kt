@@ -3,7 +3,7 @@ package com.litnook.ui.theme
 import androidx.compose.ui.graphics.Color
 //MODO CLARO (Minimal)
 val FondoClaro = Color(0xFFF3EFEA) //Fondo general, color crema
-val SuperficieClara = Color(0xFFFAF8F5) //Tarjetas principales
+val SuperficieClara = Color(0xFFFEFCFA) //Tarjetas principales
 val SuperficieVarianteClara = Color(0xFFEBE5DD) //Tarjetas secundarias
 val BordeClaro = Color(0xFFDCD4CA) //Lineas finas y bordes
 

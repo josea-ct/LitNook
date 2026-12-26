@@ -1,5 +1,6 @@
 package com.litnook.ui.navigation
 
+import android.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,7 @@ import com.litnook.ui.pantallas.BibliotecaPantalla
 import com.litnook.ui.pantallas.BuscarPantalla
 import com.litnook.ui.theme.LitNookTheme
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.remember
+import com.litnook.ui.pantallas.DatosPrueba
+import com.litnook.ui.pantallas.DetalleLibroPantalla
+import com.litnook.ui.pantallas.EstanteriaPantalla
+import com.litnook.ui.pantallas.InicioPantalla
+import com.litnook.ui.pantallas.LibroPrueba
+import dev.chrisbanes.haze.HazeDefaults
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
+import dev.chrisbanes.haze.hazeChild
 
 /**
  * Composable principal que actúa como estructura base (contenedor) de toda la aplicación.
@@ -41,12 +53,21 @@ import androidx.compose.foundation.layout.size
  * que va intercambiando las pantallas sin necesidad de cambiar de Activity.
  */
 @Composable
-fun NavegacionApp() {
+fun NavegacionApp(
+
+    //Cambiar modo oscuro o claro pantalla principal
+    modoOscuro: Boolean = false,
+    alCambiarTema: () -> Unit = {},
+    alAbrirLibro: (LibroPrueba) -> Unit = {}
+){
+
+
     //Controlador de navegación: recuerda en qué pantalla estamos y el historial de navegación
     val controladorNavegacion = rememberNavController()
 
     val entradaActual by controladorNavegacion.currentBackStackEntryAsState()
     val rutaActual = entradaActual?.destination?.route
+    val hazeState = remember { HazeState() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -58,21 +79,30 @@ fun NavegacionApp() {
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Surface(
+                   modifier = Modifier
+                       .fillMaxWidth()
+                       .hazeChild(
+                           state = hazeState,
+                           shape = RoundedCornerShape(32.dp),
+                           style = HazeDefaults.style(
+                               backgroundColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.20f),
+                               blurRadius = 20.dp
+                           )
+                       ),
                     shape = RoundedCornerShape(32.dp),
-                    // Fondo semitransparente (se adapta automáticamente a modo claro y oscuro)
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                    // Borde fino simulando el reflejo de luz en el canto del cristal
+                    color = Color.Transparent,
                     border = BorderStroke(
                         width = 0.8.dp,
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.45f),
-                                Color.White.copy(alpha = 0.08f)
+                                Color.White.copy(alpha = if (modoOscuro) 0.08f else 0.75f),
+                                Color.White.copy(alpha = if (modoOscuro) 0.0f else 0.08f)
                             )
                         )
                     ),
                     shadowElevation = 0.dp
                 ) {
+
                     // Barra de navegación inferior con las 5 pestañas principales
                     NavigationBar(
                         containerColor = Color.Transparent, // Transparente para dejar ver el efecto cristal
@@ -80,7 +110,8 @@ fun NavegacionApp() {
                         windowInsets = WindowInsets(0.dp)
                     ) {
                         RutaPrincipal.listaPestanas.forEach { pestana ->
-                            val estaSeleccionada = rutaActual == pestana.ruta
+                            val estaSeleccionada = rutaActual == pestana.ruta ||
+                                    (pestana == RutaPrincipal.Biblioteca && rutaActual?.startsWith("estanteria") == true)
 
                             NavigationBarItem(
                                 selected = estaSeleccionada,
@@ -141,14 +172,30 @@ fun NavegacionApp() {
         NavHost(
             navController = controladorNavegacion,
             startDestination = RutaPrincipal.Inicio.ruta, // Pantalla que se abre al arrancar la app
-            modifier = Modifier.padding(top = margenesInternos.calculateTopPadding())
+            modifier = Modifier
+                .padding(top = margenesInternos.calculateTopPadding())
+                .haze(state = hazeState)
         ) {
             // Registramos cada ruta y qué Composable debe mostrarse al entrar en ella
             composable(RutaPrincipal.Inicio.ruta) {
-                PantallaProvisional(nombre = "Inicio")
+                InicioPantalla(
+                    modoOscuro = modoOscuro,
+                    alCambiarTema = alCambiarTema,
+                    alAbrirLibro = { libro ->
+                        controladorNavegacion.navigate("detalle_libro/${libro.id}")
+                    }
+                )
             }
             composable(RutaPrincipal.Biblioteca.ruta) {
-               BibliotecaPantalla()
+               BibliotecaPantalla(
+                   alAbrirEstanteria = { estanteria ->
+                   controladorNavegacion.navigate("estanteria/${estanteria.id}/${estanteria.nombre}")
+                },
+                   alAbrirLibro = { libro ->
+                       controladorNavegacion.navigate("detalle_libro/${libro.id}")
+
+                   }
+               )
             }
             composable(RutaPrincipal.Buscar.ruta) {
                 BuscarPantalla()
@@ -158,6 +205,27 @@ fun NavegacionApp() {
             }
             composable(RutaPrincipal.Perfil.ruta) {
                 PantallaProvisional(nombre = "Perfil y Ajustes")
+            }
+
+            composable("estanteria/{id}/{nombre}") { backStackEntry ->
+                val nombre = backStackEntry.arguments?.getString("nombre") ?: "Estantería"
+                EstanteriaPantalla(
+                    nombreEstanteria = nombre,
+                    //Deberá conectar con base de datos
+                    libros = DatosPrueba.listaLibros,
+                    alVolver = { controladorNavegacion.popBackStack() }
+                )
+            }
+
+            composable("detalle_libro/{libroId}") { backStackEntry ->
+                val libroId = backStackEntry.arguments?.getString("libroId")?.toIntOrNull()
+                val libro = DatosPrueba.listaLibros.find { it.id == libroId }
+                    ?: DatosPrueba.listaLibros.first()
+
+                DetalleLibroPantalla(
+                    libro = libro,
+                    alVolver = { controladorNavegacion.popBackStack() }
+                )
             }
 
         }

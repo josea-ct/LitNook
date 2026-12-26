@@ -1,10 +1,14 @@
 package com.litnook.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val EsquemaColoresOscuros = darkColorScheme(
     primary = PrimarioMorado,
@@ -45,7 +49,14 @@ fun LitNookTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) EsquemaColoresOscuros else EsquemaColoresClaros
-
+    val view = LocalView.current
+    if (!view.isInEditMode){
+        SideEffect {
+            val window = (view.context as Activity).window
+            // false = iconos blancos (para fondo oscuro), true = iconos negros (para fondo claro)
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+        }
+    }
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,

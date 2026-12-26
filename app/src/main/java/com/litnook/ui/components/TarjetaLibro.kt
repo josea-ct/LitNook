@@ -2,9 +2,7 @@ package com.litnook.ui.components
 
 import android.R
 import android.content.res.Configuration
-import android.graphics.drawable.Icon
-import android.widget.Space
-import androidx.compose.foundation.BorderStroke
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.vector.ImageVector
+
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +38,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.litnook.ui.theme.LitNookTheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.BorderStroke
 
 /**
  * Tarjeta reutilizable para representar un libro en Inicio, Biblioteca y Buscador.
@@ -68,7 +69,7 @@ fun TarjetaLibro(
         modifier = modifier
             .fillMaxWidth()
             .clickable { alPulsar() },
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -85,8 +86,8 @@ fun TarjetaLibro(
                 modifier = Modifier
                     .width(64.dp)
                     .height(92.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
                 contentAlignment = Alignment.Center
             ) {
                 if (!portadaUrl.isNullOrBlank()) {
@@ -159,7 +160,7 @@ fun TarjetaLibro(
                         Text(
                             text = "Pág. $paginasLeidas de $paginasTotales",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.secondary
                         )
                         Text(
                             text = "$porcentaje%",
@@ -173,10 +174,10 @@ fun TarjetaLibro(
                         progress = { progreso},
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
+                            .height(5.dp)
                             .clip(RoundedCornerShape(50)),
                         color = MaterialTheme.colorScheme.tertiary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                         strokeCap = StrokeCap.Round
                     )
                 }
