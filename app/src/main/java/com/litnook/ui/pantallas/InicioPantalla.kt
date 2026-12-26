@@ -1,8 +1,6 @@
 package com.litnook.ui.pantallas
 
-import android.R
 import android.content.res.Configuration
-import android.graphics.drawable.Icon
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,14 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,26 +37,37 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.window.embedding.EmbeddingBounds
-import com.litnook.domain.Mascota
 import com.litnook.ui.theme.LitNookTheme
 import com.litnook.ui.components.MascotaNookView
+import com.litnook.ui.components.TarjetaLibro
 
 /**
- * Pantalla principal de Inicio.
+ * Pantalla principal de Inicio de LitNook ("Refugio personal").
  *
- * @param modoOscuro true si la app está en modo oscuro (para mostrar sol o luna).
- * @param alCambiarTema Acción que se ejecuta al pulsar el botón de tema.
+ * Reúne en una lista desplazable ([LazyColumn]) el saludo inicial con el selector de tema,
+ * la mascota virtual [MascotaNookView], la tarjeta de racha semanal de lectura y la sección
+ * de lectura actual junto al botón de registro rápido de páginas.
+ *
+ * @param modoOscuro `true` si la aplicación está en modo oscuro (determina si se muestra sol o luna).
+ * @param alCambiarTema Acción que se ejecuta al pulsar el botón superior de cambio de tema.
+ * @param nombreUsuario Nombre del lector obtenido de la base de datos (si está vacío, muestra `"Hola, Lector"`).
+ * @param nivelMascota Nivel actual de la mascota virtual Nook (datos de prueba hasta conectar Room).
+ * @param estadoAnimoMascota Estado de ánimo actual de Nook (ej. `"feliz"`).
+ * @param diasRachaCompletados Número de días leídos en la semana actual (entre 0 y 7).
+ * @param libroActual Libro en curso que se muestra en la sección *"Leyendo ahora"* (mock temporal).
+ * @param alRegistrarPaginas Acción que se ejecuta al pulsar el botón *"+ Registrar 15 páginas leídas"*.
  */
 @Composable
-fun InicioPantalla (
+fun InicioPantalla(
     modoOscuro: Boolean = false,
     alCambiarTema: () -> Unit = {},
-    nombreUsuario: String = "" , //Recibe el nombre de la BD.
-    nivelMascota :  Int = 3, //Datos reales cuando se conecte el ROOM
+    nombreUsuario: String = "", //Recibe el nombre de la BD.
+    nivelMascota: Int = 3, //Datos reales cuando se conecte el ROOM
     estadoAnimoMascota: String = "feliz",
-    diasRachaCompletados: Int = 6
-    ) {
+    diasRachaCompletados: Int = 6,
+    libroActual: LibroPrueba = DatosPrueba.listaLibros.first(), //Datos de prueba
+    alRegistrarPaginas: () -> Unit = {}         //boton
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -109,6 +120,7 @@ fun InicioPantalla (
                 }
             }
         }
+        // Tarjeta de la mascota virtual Nook
         item {
             MascotaNookView(
                 mensajeBienvenida = "¡Hola! Qué alegría verte leer hoy con Nook",
@@ -133,6 +145,7 @@ fun InicioPantalla (
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    //Encabezado de la tarjeta con el resumen y el progreso
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -181,12 +194,12 @@ fun InicioPantalla (
                                         .background(
                                             if (completado) {
                                                 MaterialTheme.colorScheme.primary
-                                            }else {
+                                            } else {
                                                 MaterialTheme.colorScheme.surfaceVariant
                                             }
                                         ),
                                     contentAlignment = Alignment.Center
-                                ){
+                                ) {
                                     if (completado) {
                                         Icon(
                                             imageVector = Icons.Rounded.Check,
@@ -195,7 +208,7 @@ fun InicioPantalla (
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
-                            }
+                                }
                                 Text(
                                     text = dia,
                                     style = MaterialTheme.typography.labelSmall,
@@ -206,18 +219,66 @@ fun InicioPantalla (
                                     }
                                 )
 
-                        }
-                    }
-
-
-
+                            }
                         }
                     }
                 }
             }
         }
-    }
+        //Seccion de "Leyendo ahora" con acceso rápido para registrar páginas
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Leyendo ahora",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(modifier = Modifier.height(10.dp))
 
+            //Tarjeta reutilizable del libro en curso
+            TarjetaLibro(
+                titulo = libroActual.titulo,
+                autor = libroActual.autor,
+                portadaUrl = libroActual.portadaUrl,
+                paginasLeidas = libroActual.paginasLeidas,
+                paginasTotales = libroActual.paginasTotales,
+                etiquetaEstado = "Leyendo"
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Botón principal de acción rápida para sumar páginas leídas
+            Button(
+                onClick = alRegistrarPaginas,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.size(8.dp))
+                Text(
+                    text = "Registrar 15 páginas leídas",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+        }
+
+    }
+}
+
+
+/**
+ * Vistas previas en modo claro y oscuro
+ */
 
 @Preview(showBackground = true, name = "Inicio - Modo Claro")
 @Preview(
