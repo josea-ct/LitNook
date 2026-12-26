@@ -9,6 +9,17 @@ Además, nuestra mascota **Nook** estará presente para acompañarte en las sesi
 
 <img width="654" height="578" alt="nook_salute" src="https://github.com/user-attachments/assets/4be1b279-f20d-4003-b990-c2affb7f9aaa" />
 
+
+---
+
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/208e2213-64bd-4cc4-b200-dec9ba665604" width="250" alt="Pantalla Inicio LitNook" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="https://github.com/user-attachments/assets/8bc54362-dca4-4901-9ab9-4e588bd3792c" width="250" alt="Pantalla Biblioteca LitNook" />
+</p>
+
+
 ---
 ## Funcionalidades principales: 
 LitNook es una aplicación que busca librarse del ruido visual de otras alternativas. Sin embargo, eso no quiere decir que carezca de funcionalidades útiles: 
