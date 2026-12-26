@@ -72,7 +72,10 @@ import androidx.compose.material3.TextButton
 @Composable
 fun BibliotecaPantalla(
     libros: List<LibroPrueba> = DatosPrueba.listaLibros,
-    estanterias: List<EstanteriaPrueba> = DatosPrueba.listaEstanterias
+    estanterias: List<EstanteriaPrueba> = DatosPrueba.listaEstanterias,
+
+    //Estanterias en detalle
+    alAbrirEstanteria: (EstanteriaPrueba) -> Unit = {}
 ) {
     //Buscador y filtro seleccionado
     var textoBusqueda by remember { mutableStateOf("") }
@@ -257,11 +260,7 @@ fun BibliotecaPantalla(
                                     }
                                 )
                                 .clickable {
-                                    estanteriaSeleccionada = if (seleccionada) {
-                                        null
-                                    } else {
-                                        estanteria.nombre
-                                    }
+                                    alAbrirEstanteria(estanteria)
                                 } // En Sprint 3 se conectará al filtrado
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically

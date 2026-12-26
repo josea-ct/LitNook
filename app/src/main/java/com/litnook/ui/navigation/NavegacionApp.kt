@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.remember
+import com.litnook.ui.pantallas.DatosPrueba
+import com.litnook.ui.pantallas.EstanteriaPantalla
 import com.litnook.ui.pantallas.InicioPantalla
 import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeState
@@ -179,7 +181,10 @@ fun NavegacionApp(
                 )
             }
             composable(RutaPrincipal.Biblioteca.ruta) {
-               BibliotecaPantalla()
+               BibliotecaPantalla( alAbrirEstanteria = { estanteria ->
+                   controladorNavegacion.navigate("estanteria/${estanteria.id}/${estanteria.nombre}")
+                }
+               )
             }
             composable(RutaPrincipal.Buscar.ruta) {
                 BuscarPantalla()
@@ -189,6 +194,16 @@ fun NavegacionApp(
             }
             composable(RutaPrincipal.Perfil.ruta) {
                 PantallaProvisional(nombre = "Perfil y Ajustes")
+            }
+
+            composable("estanteria/{id}/{nombre}") { backStackEntry ->
+                val nombre = backStackEntry.arguments?.getString("nombre") ?: "Estantería"
+                EstanteriaPantalla(
+                    nombreEstanteria = nombre,
+                    //Deberá conectar con base de datos
+                    libros = DatosPrueba.listaLibros,
+                    alVolver = { controladorNavegacion.popBackStack() }
+                )
             }
 
         }
