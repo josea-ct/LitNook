@@ -142,9 +142,10 @@ fun EstanteriaPantalla(
                                 .fillMaxWidth()
                                 .height(10.dp)
                                 .shadow(
-                                    elevation = 2.dp,
+                                    elevation = 4.dp,
                                     shape = RoundedCornerShape(6.dp),
-                                    ambientColor = Color.Black.copy(alpha = 0.12f)
+                                    ambientColor = Color.Black.copy(alpha = 0.20f),
+                                    spotColor = Color.Black.copy(alpha = 0.22f)
                                 )
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -178,15 +179,22 @@ private fun LibroEnBalda(
     }else{
         colorTextoPortada.copy(alpha = 0.7f)
     }
+    val formaLibro = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
     Box(
         modifier = modifier
             .height(altura)
-            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+            .shadow(
+                elevation = 6.dp,
+                shape = formaLibro,
+                ambientColor = Color.Black.copy(alpha = 0.25f),
+                spotColor = Color.Black.copy(alpha = 0.30f)
+            )
+            .clip(formaLibro)
             .background(colorFondoPortada)
             .border(
                 width = 0.5.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
-                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+                shape = formaLibro
             ),
         contentAlignment = Alignment.Center
     ) {
