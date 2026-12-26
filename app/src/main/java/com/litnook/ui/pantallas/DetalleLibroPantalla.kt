@@ -46,6 +46,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.litnook.ui.theme.LitNookTheme
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.input.KeyboardType
 
 /**
  * Pantalla de detalle de un libro en LitNook.
@@ -62,8 +74,15 @@ fun DetalleLibroPantalla(
     libro: LibroPrueba = DatosPrueba.listaLibros.first(),
     alVolver: () -> Unit = {}
 ) {
-    var estadoActual by remember{mutableStateOf(libro.estadoLectura)}
+    var estadoActual by remember { mutableStateOf(libro.estadoLectura) }
     val estadosDisponibles = listOf("Leyendo", "Por leer", "Leídos", "Quiero leer")
+    var paginasLeidas by remember { mutableStateOf(libro.paginasLeidas) }
+
+    var mostrarDialogoProgreso by remember { mutableStateOf(false) }
+    var inputPaginas by remember { mutableStateOf(paginasLeidas.toString()) }
+    var inputMinutos by remember { mutableStateOf("") }
+    var errorProgreso by remember { mutableStateOf<String?>(null) }
+
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -87,10 +106,10 @@ fun DetalleLibroPantalla(
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
-                )
+                ),
             )
         }
-    ) {paddingInterno ->
+    ) { paddingInterno ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -164,29 +183,184 @@ fun DetalleLibroPantalla(
                 }
             }
 
-            // Chips de estado de lectura
+            // Progreso de lectura
             item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(estadosDisponibles) { estado ->
-                        FilterChip(
-                            selected = estadoActual == estado,
-                            onClick = { estadoActual = estado },
-                            label = { Text(estado) },
-                            shape = RoundedCornerShape(20.dp),
-                            border = null,
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                val progreso = if (libro.paginasTotales > 0) {
+                    (paginasLeidas.toFloat() / libro.paginasTotales.toFloat()).coerceIn(0f, 1f)
+                } else 0f
+                val porcentaje = (progreso * 100).toInt()
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Progreso de lectura",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
+                            Text(
+                                text = "$porcentaje%",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+
+                        LinearProgressIndicator(
+                            progress = { progreso },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(50)),
+                            color = MaterialTheme.colorScheme.tertiary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            strokeCap = StrokeCap.Round
                         )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Pág. $paginasLeidas de ${libro.paginasTotales}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(
+                                    onClick = {
+                                        inputPaginas = ""
+                                        inputMinutos = ""
+                                        errorProgreso = null
+                                        mostrarDialogoProgreso = true
+                                    }
+                                ) {
+                                    Text("Actualizar", style = MaterialTheme.typography.labelMedium)
+                                }
+                                Button(
+                                    onClick = {
+                                        paginasLeidas =
+                                            (paginasLeidas + 15).coerceAtMost(libro.paginasTotales)
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(
+                                        horizontal = 12.dp,
+                                        vertical = 6.dp
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Add,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("15 págs", style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                        }
                     }
+                }
+                if (mostrarDialogoProgreso) {
+                    AlertDialog(
+                        onDismissRequest = { mostrarDialogoProgreso = false },
+                        title = {
+                            Text(
+                                text = "Registrar progreso",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                val paginasRestantes = (libro.paginasTotales - paginasLeidas).coerceAtLeast(0)
+                                OutlinedTextField(
+                                    value = inputPaginas,
+                                    onValueChange = {
+                                        inputPaginas = it.filter { c -> c.isDigit() }
+                                        errorProgreso = null
+                                    },
+                                    label = { Text("Páginas leídas hoy (quedan $paginasRestantes)") },
+                                    singleLine = true,
+                                    isError = errorProgreso != null,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+
+                                OutlinedTextField(
+                                    value = inputMinutos,
+                                    onValueChange = { inputMinutos = it.filter { c -> c.isDigit() } },
+                                    label = { Text("Minutos leídos (opcional)") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                if (errorProgreso != null) {
+                                    Text(
+                                        text = errorProgreso ?: "",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    val paginasNuevas = inputPaginas.toIntOrNull()
+                                    val totalResultante = paginasLeidas + (paginasNuevas ?: 0)
+                                    when {
+                                        paginasNuevas == null || paginasNuevas <= 0 -> {
+                                            errorProgreso = "Introduce un número mayor que 0"
+                                        }
+
+                                        totalResultante > libro.paginasTotales -> {
+                                            errorProgreso =
+                                                "Supera el total. Solo quedan \${libro.paginasTotales - paginasLeidas} págs."
+                                        }
+
+                                        else -> {
+                                            paginasLeidas = totalResultante
+                                            mostrarDialogoProgreso = false
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Guardar")
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { mostrarDialogoProgreso = false }) {
+                                Text("Cancelar")
+                            }
+                        }
+                    )
                 }
             }
         }
     }
 }
+
+
 
 @Preview(showBackground = true, name = "Detalle - Modo Claro")
 @Preview(
