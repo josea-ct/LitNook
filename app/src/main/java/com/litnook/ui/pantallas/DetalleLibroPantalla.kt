@@ -1,5 +1,6 @@
 package com.litnook.ui.pantallas
 
+import android.R
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +59,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.rounded.Star
 
 /**
  * Pantalla de detalle de un libro en LitNook.
@@ -82,6 +85,7 @@ fun DetalleLibroPantalla(
     var inputPaginas by remember { mutableStateOf(paginasLeidas.toString()) }
     var inputMinutos by remember { mutableStateOf("") }
     var errorProgreso by remember { mutableStateOf<String?>(null) }
+    var valoracion by remember { mutableStateOf(4) }
 
 
     Scaffold(
@@ -231,7 +235,9 @@ fun DetalleLibroPantalla(
                                 .clip(RoundedCornerShape(50)),
                             color = MaterialTheme.colorScheme.tertiary,
                             trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                            strokeCap = StrokeCap.Round
+                            strokeCap = StrokeCap.Round,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {}
                         )
 
                         Row(
@@ -278,6 +284,61 @@ fun DetalleLibroPantalla(
                         }
                     }
                 }
+            }
+            //Valoración con estrellas
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Tu valoración",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            for (estrella in 1..5) {
+                                IconButton(
+                                    onClick = { valoracion = estrella },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (estrella <= valoracion) {
+                                            Icons.Rounded.Star
+                                        } else {
+                                            Icons.Outlined.StarOutline
+                                        },
+                                        contentDescription = "Valorar con $estrella estrellas",
+                                        tint = if (estrella <= valoracion) {
+                                            MaterialTheme.colorScheme.tertiary
+                                        } else {
+                                            MaterialTheme.colorScheme.secondary.copy(
+                                                alpha = 0.5f
+                                            )
+                                        },
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
                 if (mostrarDialogoProgreso) {
                     AlertDialog(
                         onDismissRequest = { mostrarDialogoProgreso = false },
@@ -289,7 +350,8 @@ fun DetalleLibroPantalla(
                         },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                val paginasRestantes = (libro.paginasTotales - paginasLeidas).coerceAtLeast(0)
+                                val paginasRestantes =
+                                    (libro.paginasTotales - paginasLeidas).coerceAtLeast(0)
                                 OutlinedTextField(
                                     value = inputPaginas,
                                     onValueChange = {
@@ -306,7 +368,9 @@ fun DetalleLibroPantalla(
 
                                 OutlinedTextField(
                                     value = inputMinutos,
-                                    onValueChange = { inputMinutos = it.filter { c -> c.isDigit() } },
+                                    onValueChange = {
+                                        inputMinutos = it.filter { c -> c.isDigit() }
+                                    },
                                     label = { Text("Minutos leídos (opcional)") },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -334,7 +398,7 @@ fun DetalleLibroPantalla(
 
                                         totalResultante > libro.paginasTotales -> {
                                             errorProgreso =
-                                                "Supera el total. Solo quedan \${libro.paginasTotales - paginasLeidas} págs."
+                                                "Supera el total. Solo quedan ${libro.paginasTotales - paginasLeidas} págs."
                                         }
 
                                         else -> {
@@ -357,8 +421,6 @@ fun DetalleLibroPantalla(
                 }
             }
         }
-    }
-}
 
 
 
