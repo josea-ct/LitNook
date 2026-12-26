@@ -85,7 +85,10 @@ fun BuscarPantalla(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
+        contentPadding = PaddingValues(
+            top = 16.dp,
+            bottom = 110.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         //Cabecera
