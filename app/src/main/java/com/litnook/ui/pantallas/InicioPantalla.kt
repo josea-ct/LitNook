@@ -66,7 +66,8 @@ fun InicioPantalla(
     estadoAnimoMascota: String = "feliz",
     diasRachaCompletados: Int = 6,
     libroActual: LibroPrueba = DatosPrueba.listaLibros.first(), //Datos de prueba
-    alRegistrarPaginas: () -> Unit = {}         //boton
+    alRegistrarPaginas: () -> Unit = {} ,        //boton
+    alAbrirLibro: (LibroPrueba) -> Unit = {}
 ) {
     LazyColumn(
         modifier = Modifier
@@ -242,7 +243,8 @@ fun InicioPantalla(
                 portadaUrl = libroActual.portadaUrl,
                 paginasLeidas = libroActual.paginasLeidas,
                 paginasTotales = libroActual.paginasTotales,
-                etiquetaEstado = "Leyendo"
+                etiquetaEstado = "Leyendo",
+                alPulsar = { alAbrirLibro(libroActual) }
             )
 
             Spacer(modifier = Modifier.height(12.dp))

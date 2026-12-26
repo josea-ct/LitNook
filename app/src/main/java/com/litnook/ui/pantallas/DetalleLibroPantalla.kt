@@ -117,6 +117,7 @@ fun DetalleLibroPantalla(
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 ),
+                windowInsets = WindowInsets(0.dp)
             )
         }
     ) { paddingInterno ->

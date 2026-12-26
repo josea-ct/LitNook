@@ -38,8 +38,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.remember
 import com.litnook.ui.pantallas.DatosPrueba
+import com.litnook.ui.pantallas.DetalleLibroPantalla
 import com.litnook.ui.pantallas.EstanteriaPantalla
 import com.litnook.ui.pantallas.InicioPantalla
+import com.litnook.ui.pantallas.LibroPrueba
 import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
@@ -55,8 +57,8 @@ fun NavegacionApp(
 
     //Cambiar modo oscuro o claro pantalla principal
     modoOscuro: Boolean = false,
-    alCambiarTema: () -> Unit = {}
-
+    alCambiarTema: () -> Unit = {},
+    alAbrirLibro: (LibroPrueba) -> Unit = {}
 ){
 
 
@@ -178,13 +180,21 @@ fun NavegacionApp(
             composable(RutaPrincipal.Inicio.ruta) {
                 InicioPantalla(
                     modoOscuro = modoOscuro,
-                    alCambiarTema = alCambiarTema
+                    alCambiarTema = alCambiarTema,
+                    alAbrirLibro = { libro ->
+                        controladorNavegacion.navigate("detalle_libro/${libro.id}")
+                    }
                 )
             }
             composable(RutaPrincipal.Biblioteca.ruta) {
-               BibliotecaPantalla( alAbrirEstanteria = { estanteria ->
+               BibliotecaPantalla(
+                   alAbrirEstanteria = { estanteria ->
                    controladorNavegacion.navigate("estanteria/${estanteria.id}/${estanteria.nombre}")
-                }
+                },
+                   alAbrirLibro = { libro ->
+                       controladorNavegacion.navigate("detalle_libro/${libro.id}")
+
+                   }
                )
             }
             composable(RutaPrincipal.Buscar.ruta) {
@@ -203,6 +213,17 @@ fun NavegacionApp(
                     nombreEstanteria = nombre,
                     //Deberá conectar con base de datos
                     libros = DatosPrueba.listaLibros,
+                    alVolver = { controladorNavegacion.popBackStack() }
+                )
+            }
+
+            composable("detalle_libro/{libroId}") { backStackEntry ->
+                val libroId = backStackEntry.arguments?.getString("libroId")?.toIntOrNull()
+                val libro = DatosPrueba.listaLibros.find { it.id == libroId }
+                    ?: DatosPrueba.listaLibros.first()
+
+                DetalleLibroPantalla(
+                    libro = libro,
                     alVolver = { controladorNavegacion.popBackStack() }
                 )
             }

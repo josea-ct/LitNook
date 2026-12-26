@@ -75,7 +75,10 @@ fun BibliotecaPantalla(
     estanterias: List<EstanteriaPrueba> = DatosPrueba.listaEstanterias,
 
     //Estanterias en detalle
-    alAbrirEstanteria: (EstanteriaPrueba) -> Unit = {}
+    alAbrirEstanteria: (EstanteriaPrueba) -> Unit = {},
+
+    //Detalles de Libros
+    alAbrirLibro: (LibroPrueba) -> Unit = {}
 ) {
     //Buscador y filtro seleccionado
     var textoBusqueda by remember { mutableStateOf("") }
@@ -356,6 +359,7 @@ fun BibliotecaPantalla(
                     paginasTotales = libro.paginasTotales,
                     etiquetaEstado = libro.estadoLectura,
                     alPulsar = {
+                        alAbrirLibro(libro)
                         // En Sprint 3 Jose abrirá DetalleLibroPantalla
                     }
                 )
