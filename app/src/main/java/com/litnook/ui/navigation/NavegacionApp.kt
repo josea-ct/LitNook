@@ -108,7 +108,8 @@ fun NavegacionApp(
                         windowInsets = WindowInsets(0.dp)
                     ) {
                         RutaPrincipal.listaPestanas.forEach { pestana ->
-                            val estaSeleccionada = rutaActual == pestana.ruta
+                            val estaSeleccionada = rutaActual == pestana.ruta ||
+                                    (pestana == RutaPrincipal.Biblioteca && rutaActual?.startsWith("estanteria") == true)
 
                             NavigationBarItem(
                                 selected = estaSeleccionada,

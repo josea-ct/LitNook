@@ -1,6 +1,7 @@
 package com.litnook.ui.pantallas
 
 import android.R
+import androidx.compose.foundation.border
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -172,12 +173,21 @@ private fun LibroEnBalda(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-
+    val colorEtiquetaEstado = if (libro.estadoLectura.equals("Leyendo", ignoreCase = true)){
+        MaterialTheme.colorScheme.tertiary
+    }else{
+        colorTextoPortada.copy(alpha = 0.7f)
+    }
     Box(
         modifier = modifier
             .height(altura)
             .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-            .background(colorFondoPortada),
+            .background(colorFondoPortada)
+            .border(
+                width = 0.5.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
+                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+            ),
         contentAlignment = Alignment.Center
     ) {
         if (libro.portadaUrl.isNotBlank()) {
