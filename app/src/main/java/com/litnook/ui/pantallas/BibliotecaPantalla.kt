@@ -113,14 +113,15 @@ fun BibliotecaPantalla(
                     )
                 }
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    shape = RoundedCornerShape(50.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
 
                 ) {
                     Text(
                         text = if (libros.size == 1) "1 libro" else "${libros.size} libros",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -164,7 +165,10 @@ fun BibliotecaPantalla(
                         onClick = { estadoSeleccionado = estado },
                         label = { Text(estado) },
                         shape = RoundedCornerShape(20.dp),
+                        border = null,
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         )
@@ -174,7 +178,7 @@ fun BibliotecaPantalla(
         }
         //Sección de estanterías personalizadas con ItemEstanteria
         item {
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = "Estanterías",
                 style = MaterialTheme.typography.titleMedium,
@@ -185,11 +189,11 @@ fun BibliotecaPantalla(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column {
                     estanterias.forEachIndexed { index, estanteria ->
@@ -237,7 +241,7 @@ fun BibliotecaPantalla(
                             HorizontalDivider(
                                 modifier = Modifier.padding(start = 64.dp),
                                 thickness = 0.5.dp,
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.30f)
                             )
                         }
                     }
