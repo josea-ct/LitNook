@@ -35,6 +35,6 @@ fun VolumeDto.toLibro(): Libro {
         portadaUrl = portadaSegura,
         paginasTotales = info?.pageCount ?: 0,
         paginasLeidas = 0,
-        estadoLectura = "POR_LEER"
+        estadoLectura = Libro.ESTADO_POR_LEER
     )
 }

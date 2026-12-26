@@ -24,7 +24,7 @@ interface LibroDao {
      * @return Identificador (`Long`) asignado a la fila insertada.
      */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertarLibros(libro: Libro): Long
+    suspend fun insertarLibro(libro: Libro): Long
 
     /**
      * Actualiza los datos de un libro ya guardado.

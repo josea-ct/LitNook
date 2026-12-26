@@ -16,7 +16,6 @@ import com.litnook.domain.Mascota
 import com.litnook.domain.Reto
 import com.litnook.domain.SesionLectura
 import kotlinx.coroutines.flow.Flow
-import retrofit2.Retrofit
 
 /**
  * Fachada / gestor central de datos de **LitNook** (capa `data`).
@@ -45,7 +44,7 @@ class LitNookGestor (
      * @param libro Entidad [Libro] a guardar.
      * @return Identificador (`Long`).
      */
-    suspend fun insertarLibro(libro: Libro) = libroDao.insertarLibros(libro)
+    suspend fun insertarLibro(libro: Libro) = libroDao.insertarLibro(libro)
     /**
      * Actualiza los datos de un libro existente.
      *
